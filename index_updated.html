@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>An Electric Molecular Motor — animated mechanism</title>
+  <style>
+    :root {
+      --navy: #003E74;
+      /* Imperial blue */
+      --navy2: #0B5394;
+      --ink: #1B2230;
+      --muted: #5A6473;
+      --paper: #FFFFFF;
+      --bg: #EEF1F5;
+      --line: #D7DCE3;
+      --track: #9AA1AB;
+
+      --ox: #1E6FD0;
+      /* oxidised ring (blue, +) */
+      --red: #7A2E8F;
+      /* reduced ring (purple, radical) */
+      --idA: #00B3A4;
+      /* ring A identity (teal) */
+      --idB: #E8731A;
+      /* ring B identity (orange) */
+
+      --T: #C2255C;
+      /* triazole station */
+      --V: #2BA84A;
+      /* viologen station */
+      --Vhot: #16C95E;
+      /* viologen radical (reduced) */
+      --BPM: #5A6473;
+      /* BPM well */
+      --PY: #E8A317;
+      /* PY+ Coulombic barrier (gate) */
+      --IPP: #3A4151;
+      /* IPP steric barrier (wall) */
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Helvetica Neue", Arial, system-ui, sans-serif;
+      line-height: 1.45;
+      padding: 18px;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto
+    }
+
+    header.top {
+      margin-bottom: 14px
+    }
+
+    .kicker {
+      font-size: 12px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--navy2);
+      font-weight: 700
+    }
+
+    h1 {
+      font-size: 25px;
+      margin: 2px 0 4px;
+      color: var(--navy);
+      letter-spacing: -.01em
+    }
+
+    .sub {
+      font-size: 14px;
+      color: var(--muted);
+      max-width: 760px
+    }
+
+    .modebar {
+      display: flex;
+      gap: 8px;
+      margin: 14px 0 12px;
+      flex-wrap: wrap
+    }
+
+    .modebtn {
+      border: 1.5px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .18s;
+    }
+
+    .modebtn small {
+      display: block;
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 1px
+    }
+
+    .modebtn[aria-pressed="true"] {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff
+    }
+
+    .modebtn[aria-pressed="true"] small {
+      color: #cfe0f2
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+
+
+
+
+    @media(max-width:760px) {
+
+      html,
+      body {
+        height: auto !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+      }
+
+      body {
+        padding: 7px !important;
+        line-height: 1.22 !important;
+      }
+
+      .wrap {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 6px !important;
+        height: auto !important;
+        max-width: 100% !important;
+      }
+
+      header.top {
+        order: 1;
+        margin-bottom: 2px !important;
+      }
+
+      .modebar {
+        order: 2;
+        margin: 4px 0 !important;
+        gap: 5px !important;
+      }
+
+      .controls {
+        order: 3;
+        display: grid !important;
+        grid-template-columns: repeat(4, 1fr) !important;
+        gap: 5px !important;
+        margin-top: 0 !important;
+        padding: 4px 0 !important;
+        background: var(--bg);
+      }
+
+      .stage {
+        order: 4;
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 6px !important;
+      }
+
+      .caption {
+        order: 5;
+      }
+
+      .legend {
+        order: 6;
+      }
+
+      .note {
+        order: 7;
+      }
+
+      h1 {
+        font-size: 18px !important;
+        line-height: 1.1 !important;
+        margin: 1px 0 !important;
+      }
+
+      .kicker {
+        font-size: 9px !important;
+        letter-spacing: .12em !important;
+      }
+
+      .sub {
+        font-size: 10.5px !important;
+        line-height: 1.15 !important;
+        margin: 2px 0 !important;
+      }
+
+      .modebtn {
+        flex: 1 !important;
+        padding: 5px 6px !important;
+        font-size: 10px !important;
+        line-height: 1.05 !important;
+      }
+
+      .modebtn small {
+        font-size: 8px !important;
+        line-height: 1.05 !important;
+      }
+
+      button.ctl {
+        padding: 6px 3px !important;
+        font-size: 9.5px !important;
+        border-radius: 7px !important;
+      }
+
+      .spd {
+        grid-column: 1 / -1 !important;
+        margin-left: 0 !important;
+        display: grid !important;
+        grid-template-columns: auto repeat(3, 1fr) !important;
+        gap: 5px !important;
+        font-size: 9px !important;
+      }
+
+      .spd button {
+        padding: 5px 3px !important;
+        font-size: 9px !important;
+      }
+
+      .card,
+      .panel,
+      .inst {
+        overflow: visible !important;
+        min-height: auto !important;
+        max-height: none !important;
+      }
+
+      .card {
+        padding: 7px !important;
+        border-radius: 10px !important;
+      }
+
+      .card h2 {
+        font-size: 9.5px !important;
+        margin-bottom: 4px !important;
+      }
+
+      #loop {
+        width: 100% !important;
+        height: auto !important;
+        max-height: 280px !important;
+        display: block !important;
+      }
+
+      .panel {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 6px !important;
+      }
+
+      .panel h2 {
+        grid-column: 1 / -1 !important;
+      }
+
+      .panel .inst:first-of-type {
+        grid-column: 1 / -1 !important;
+      }
+
+      .inst {
+        padding: 6px 7px !important;
+      }
+
+      .inst .lab {
+        font-size: 8px !important;
+        margin-bottom: 3px !important;
+      }
+
+      .readout .big {
+        font-size: 18px !important;
+      }
+
+      .readout .unit {
+        font-size: 9px !important;
+      }
+
+      .pill {
+        font-size: 8px !important;
+        padding: 2px 6px !important;
+      }
+
+      .tube-row svg {
+        width: 24px !important;
+        height: 42px !important;
+        flex: 0 0 auto !important;
+      }
+
+      .tube-cap {
+        font-size: 9px !important;
+      }
+
+      .caption {
+        margin-top: 0 !important;
+        padding: 8px 10px !important;
+        border-radius: 10px !important;
+      }
+
+      .caption .step {
+        font-size: 8px !important;
+        letter-spacing: .08em !important;
+      }
+
+      .caption .ttl {
+        font-size: 13px !important;
+        margin: 1px 0 2px !important;
+      }
+
+      .caption .txt {
+        font-size: 10px !important;
+        line-height: 1.2 !important;
+      }
+
+      .legend {
+        margin-top: 0 !important;
+        gap: 4px 8px !important;
+        font-size: 8.8px !important;
+        line-height: 1.1 !important;
+      }
+
+      .sw {
+        width: 9px !important;
+        height: 9px !important;
+      }
+
+      .note {
+        font-size: 9px !important;
+        line-height: 1.15 !important;
+        margin-top: 0 !important;
+        padding-top: 5px !important;
+      }
+    }
+
+
+
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px
+    }
+
+    .card h2 {
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--navy2);
+      margin: 0 0 8px
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto
+    }
+
+    /* instrument panel */
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .inst {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 11px 12px;
+      background: #FBFCFE
+    }
+
+    .inst .lab {
+      font-size: 11px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px
+    }
+
+    .readout {
+      display: flex;
+      align-items: baseline;
+      gap: 8px
+    }
+
+    .readout .big {
+      font: 700 26px/1 "Helvetica Neue", Arial;
+      font-variant-numeric: tabular-nums
+    }
+
+    .readout .unit {
+      font-size: 13px;
+      color: var(--muted)
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff
+    }
+
+    .tube-row {
+      display: flex;
+      gap: 14px;
+      align-items: center
+    }
+
+    .tube-cap {
+      font-size: 13px;
+      font-weight: 600
+    }
+
+    /* caption */
+    .caption {
+      margin-top: 16px;
+      background: var(--navy);
+      color: #fff;
+      border-radius: 14px;
+      padding: 15px 18px
+    }
+
+    .caption .step {
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: #9ec5ec;
+      font-weight: 700
+    }
+
+    .caption .ttl {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 2px 0 4px
+    }
+
+    .caption .txt {
+      font-size: 14px;
+      color: #e7eef6;
+      max-width: 880px
+    }
+
+    /* controls */
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 12px
+    }
+
+    button.ctl {
+      border: 1.5px solid var(--navy);
+      background: var(--paper);
+      color: var(--navy);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .15s;
+    }
+
+    button.ctl:hover {
+      background: #eaf1fa
+    }
+
+    button.ctl.primary {
+      background: var(--navy);
+      color: #fff
+    }
+
+    button.ctl.primary:hover {
+      background: #02335f
+    }
+
+    .spd {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--muted)
+    }
+
+    .spd button {
+      padding: 5px 9px;
+      border: 1px solid var(--line);
+      background: var(--paper);
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink)
+    }
+
+    .spd button[aria-pressed="true"] {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy)
+    }
+
+    /* legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-top: 14px;
+      font-size: 12.5px;
+      color: var(--ink)
+    }
+
+    .legend .it {
+      display: flex;
+      align-items: center;
+      gap: 6px
+    }
+
+    .sw {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      flex: none
+    }
+
+    .sw.ring {
+      border-radius: 3px;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px var(--line)
+    }
+
+    .note {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 12px;
+      border-top: 1px dashed var(--line);
+      padding-top: 10px
+    }
+
+    .note b {
+      color: var(--ink)
+    }
+
+    :focus-visible {
+      outline: 3px solid #ffb020;
+      outline-offset: 2px
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="kicker">Zhang et&nbsp;al., <em>Nature</em> 613, 280–286 (2023)</div>
+      <h1>An electric molecular motor — how the rings go round</h1>
+      <p class="sub">A redox‑driven [3]catenane: two rings circumrotate one way around a loop as the voltage flips.
+        Stations and barriers are shown schematically — atoms are left out so the <em>movement</em> is easy to follow.
+      </p>
+    </header>
+
+    <div class="modebar" role="group" aria-label="Choose system">
+      <button class="modebtn" id="m3" aria-pressed="true">[3]catenane · the motor<small>two rings → 85% one‑way
+          rotation</small></button>
+      <button class="modebtn" id="m2" aria-pressed="false">[2]catenane · one ring<small>the control — no net
+          rotation</small></button>
+    </div>
+
+    <div class="stage">
+      <!-- LOOP -->
+      <div class="card">
+        <h2>The loop and its rings</h2>
+        <svg id="loop" viewBox="0 0 480 480" role="img" aria-label="Animated loop with circulating rings">
+          <defs>
+            <pattern id="wall" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="7" height="7" fill="#3A4151" />
+              <line x1="0" y1="0" x2="0" y2="7" stroke="#5b6373" stroke-width="3" />
+            </pattern>
+            <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#16C95E" stop-opacity=".55" />
+              <stop offset="100%" stop-color="#16C95E" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="240" cy="240" r="150" fill="none" stroke="var(--track)" stroke-width="13"
+            stroke-linecap="round" />
+          <circle cx="240" cy="240" r="150" fill="none" stroke="#fff" stroke-width="3" opacity=".5" />
+          <g id="features"></g>
+          <g id="rings"></g>
+        </svg>
+      </div>
+
+      <!-- INSTRUMENT PANEL -->
+      <div class="card panel">
+        <h2>Driving signal &amp; output</h2>
+
+        <div class="inst">
+          <div class="lab">Applied potential (vs Ag/AgCl)</div>
+          <div class="readout"><span class="pill" id="redoxPill">REDUCE</span>
+            <span class="big" id="voltVal">−0.5</span><span class="unit">V&nbsp;&nbsp;<span id="eVal">+6e⁻</span></span>
+          </div>
+          <svg viewBox="0 0 240 56" style="margin-top:8px" aria-hidden="true">
+            <line x1="0" y1="40" x2="240" y2="40" stroke="var(--line)" />
+            <path id="wave" d="" fill="none" stroke="var(--muted)" stroke-width="2.5" />
+            <line id="nowline" x1="0" y1="6" x2="0" y2="50" stroke="var(--navy)" stroke-width="1.5"
+              stroke-dasharray="3 3" />
+            <circle id="nowdot" cx="0" cy="40" r="5" fill="var(--navy)" />
+          </svg>
+        </div>
+
+        <div class="inst tube-row">
+          <div>
+            <div class="lab">Solution</div>
+            <div class="tube-cap" id="tubeCap" style="color:var(--muted)">colourless</div>
+          </div>
+          <svg viewBox="0 0 40 70" width="40" height="70" aria-hidden="true" style="margin-left:auto">
+            <rect x="11" y="3" width="18" height="62" rx="9" fill="#fff" stroke="var(--line)" stroke-width="2" />
+            <rect id="liquid" x="13" y="30" width="14" height="33" rx="6" fill="#EDEFF2" />
+            <rect x="8" y="0" width="24" height="7" rx="3" fill="var(--muted)" />
+          </svg>
+        </div>
+
+        <div class="inst">
+          <div class="lab" id="rotLab">Net rotation of the rings</div>
+          <svg viewBox="0 0 240 96" aria-hidden="true">
+            <g transform="translate(48,48)">
+              <circle r="34" fill="none" stroke="var(--line)" stroke-width="8" />
+              <circle id="rotArc" r="34" fill="none" stroke="var(--navy)" stroke-width="8" stroke-linecap="round"
+                transform="rotate(-90)" stroke-dasharray="0 999" />
+            </g>
+            <text x="48" y="53" text-anchor="middle" font-size="20" font-weight="700" fill="var(--navy)"
+              id="rotTxt">0°</text>
+            <text x="100" y="38" font-size="13" fill="var(--ink)" id="rotNote1">one‑way</text>
+            <text x="100" y="56" font-size="13" fill="var(--muted)" id="rotNote2">circumrotation</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAPTION -->
+    <div class="caption">
+      <div class="step" id="capStep">State I · oxidised</div>
+      <div class="ttl" id="capTitle">Starting position</div>
+      <div class="txt" id="capText">—</div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+      <button class="ctl primary" id="play">► Play</button>
+      <button class="ctl" id="prev">◀ Step</button>
+      <button class="ctl" id="next">Step ▶</button>
+      <button class="ctl" id="reset">↻ Reset</button>
+      <div class="spd">speed
+        <button data-spd="0.5" aria-pressed="false">0.5×</button>
+        <button data-spd="1" aria-pressed="true">1×</button>
+        <button data-spd="2" aria-pressed="false">2×</button>
+      </div>
+    </div>
+
+    <!-- LEGEND -->
+    <div class="legend">
+      <div class="it"><span class="sw" style="background:var(--T)"></span>T — triazole (station)</div>
+      <div class="it"><span class="sw" style="background:var(--V)"></span>V — viologen (radical station)</div>
+      <div class="it"><span class="sw" style="background:var(--BPM)"></span>BPM (station / well)</div>
+      <div class="it"><span class="sw" style="background:var(--PY)"></span>PY⁺ — low Coulombic barrier</div>
+      <div class="it"><span class="sw" style="background:var(--IPP)"></span>IPP — high steric barrier</div>
+      <div class="it"><span class="sw ring" style="background:var(--ox)"></span>ring, oxidised (+)</div>
+      <div class="it"><span class="sw ring" style="background:var(--red)"></span>ring, reduced (radical)</div>
+    </div>
+
+    <p class="note" id="footnote"><b>Why it only turns one way:</b> under reducing conditions a ring crosses the
+      <b>low</b> PY⁺ barrier; under oxidising conditions a ring is forced over the <b>high</b> IPP barrier — but always
+      forwards, because going back would need both rings to climb over the viologens at once. Unequal barriers +
+      flipping the voltage = a ratchet.
+    </p>
+  </div>
+
+  <script>
+    (() => {
+      const RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const cx = 240, cy = 240, R = 150;
+      const d2r = d => d * Math.PI / 180;
+      const pos = (ang, r = R) => [cx + r * Math.sin(d2r(ang)), cy - r * Math.cos(d2r(ang))];
+
+      // ---- loop features (angle clockwise from top) ----
+      const FEAT = [
+        { a: 0, key: 'T', label: 'T', color: 'var(--T)', kind: 'station' },
+        { a: 60, key: 'PY', label: 'PY⁺', color: 'var(--PY)', kind: 'gate' },
+        { a: 120, key: 'Va', label: 'V', color: 'var(--V)', kind: 'viologen' },
+        { a: 180, key: 'BPM', label: 'BPM', color: 'var(--BPM)', kind: 'station' },
+        { a: 240, key: 'Vb', label: 'V', color: 'var(--V)', kind: 'viologen' },
+        { a: 300, key: 'IPP', label: 'IPP', color: 'var(--IPP)', kind: 'wall' },
+      ];
+
+      const featG = document.getElementById('features');
+      function buildFeatures() {
+        featG.innerHTML = '';
+        FEAT.forEach(f => {
+          const [x, y] = pos(f.a);
+          const [lx, ly] = pos(f.a, R + 34);
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          if (f.kind === 'gate') {
+            // amber gate posts
+            g.innerHTML = `<rect id="bar_${f.key}" x="${x - 9}" y="${y - 13}" width="18" height="26" rx="4"
+            fill="${f.color}" stroke="#fff" stroke-width="2"/>`;
+          } else if (f.kind === 'wall') {
+            g.innerHTML = `<rect id="bar_${f.key}" x="${x - 11}" y="${y - 13}" width="22" height="26" rx="3"
+            fill="url(#wall)" stroke="#fff" stroke-width="2"/>`;
+          } else if (f.kind === 'viologen') {
+            g.innerHTML = `<circle id="glow_${f.key}" cx="${x}" cy="${y}" r="22" fill="url(#glow)" opacity="0"/>
+            <circle id="st_${f.key}" cx="${x}" cy="${y}" r="13" fill="${f.color}" stroke="#fff" stroke-width="2.5"/>`;
+          } else {
+            g.innerHTML = `<circle cx="${x}" cy="${y}" r="13" fill="${f.color}" stroke="#fff" stroke-width="2.5"/>`;
+          }
+          // label
+          const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('x', lx); t.setAttribute('y', ly + 4);
+          t.setAttribute('text-anchor', 'middle');
+          t.setAttribute('font-size', '13'); t.setAttribute('font-weight', '700');
+          t.setAttribute('fill', f.kind === 'wall' ? 'var(--IPP)' : (f.kind === 'gate' ? '#b9810a' : f.color));
+          t.textContent = f.label;
+          g.appendChild(t);
+          featG.appendChild(g);
+        });
+      }
+
+      // ---- ring rendering (rounded square frame, transparent hole) ----
+      function rr(x, y, w, h, r) {
+        return `M${x + r},${y} h${w - 2 * r} a${r},${r} 0 0 1 ${r},${r} v${h - 2 * r} a${r},${r} 0 0 1 -${r},${r} h-${w - 2 * r} a${r},${r} 0 0 1 -${r},-${r} v-${h - 2 * r} a${r},${r} 0 0 1 ${r},-${r} z`;
+      }
+      const ringsG = document.getElementById('rings');
+      function makeRing(id, idColor) {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('id', 'ring_' + id);
+        const frame = rr(-26, -20, 52, 40, 12) + ' ' + rr(-15, -11, 30, 22, 7);
+        g.innerHTML = `
+      <path class="rbody" d="${frame}" fill-rule="evenodd" fill="var(--ox)" stroke="${idColor}" stroke-width="3"/>
+      <g class="rlabel"><circle cx="0" cy="-31" r="11" fill="${idColor}" stroke="#fff" stroke-width="2"/>
+        <text x="0" y="-27" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${id}</text></g>`;
+        ringsG.appendChild(g);
+        return g;
+      }
+
+      // ---- scenarios ----
+      const M3 = {
+        twoRings: true,
+        frames: [
+          { A: 0, B: 180 }, { A: 120, B: 240 }, { A: 180, B: 360 }, { A: 240, B: 480 }, { A: 360, B: 540 }
+        ],
+        redox: ['ox', 'red', 'ox', 'red', 'ox'],
+        caps: [
+          { s: 'State I · oxidised', t: 'Rings sit apart', x: 'Ring A is on the triazole (T); ring B is on BPM. Both rings carry +4, so Coulombic repulsion keeps them on opposite sides.' },
+          { s: 'State II · reduced', t: 'Caught on the viologens', x: 'Both rings became radicals and now pair with the viologen radicals (V⁺•). The solution turns purple.' },
+          { s: "State I′ · oxidised", t: 'A 180° turn — rings have swapped', x: 'A is now on BPM and B is on T: every ring has moved one half‑lap clockwise.' },
+          { s: 'State II′ · reduced', t: 'On the viologens again', x: 'The radicals re‑form and the rings settle on the viologens, approached from the other side this time.' },
+          { s: 'State I · oxidised', t: 'Full 360° — one revolution done', x: 'Two redox cycles complete one turn. Keep the voltage oscillating and the motor runs continuously, with no waste products.' },
+        ],
+        moves: [
+          { redox: 'red', e: '+6e⁻', bar: 'PY', x: 'Reduce (+6e⁻): both rings become radicals and slip over the low PY⁺ barrier onto the viologens.' },
+          { redox: 'ox', e: '−6e⁻', bar: 'IPP', x: 'Oxidise (−6e⁻): the + charges return. Ring B is forced over the high IPP barrier — forwards, since reversing would push both rings back across the viologens.' },
+          { redox: 'red', e: '+6e⁻', bar: 'PY', x: 'Reduce (+6e⁻): radicals again — the rings cross the low PY⁺ barrier onto the viologens.' },
+          { redox: 'ox', e: '−6e⁻', bar: 'IPP', x: 'Oxidise (−6e⁻): another forced, forward climb over the IPP barrier completes the turn.' },
+        ]
+      };
+      const M2 = {
+        twoRings: false,
+        frames: [{ A: 180 }, { A: 240 }, { A: 180 }, { A: 120 }, { A: 180 }],
+        redox: ['ox', 'red', 'ox', 'red', 'ox'],
+        caps: [
+          { s: 'State I · oxidised', t: 'One ring, resting at BPM', x: 'A single ring sits in the BPM energy well.' },
+          { s: 'Reduced', t: 'Falls onto a viologen', x: 'The ring pairs with the nearest viologen radical — but nothing tells it which way to keep going.' },
+          { s: 'Oxidised', t: 'Slides straight back', x: 'With no second ring to break the symmetry, oxidation just returns it to BPM. No progress.' },
+          { s: 'Reduced', t: 'Samples the other side', x: 'This time it happens to drop onto the viologen on the other side — still no preferred direction.' },
+          { s: 'Oxidised', t: 'No net rotation', x: 'The lone ring only rocks back and forth. This is the control that fails, and exactly why the real motor needs a second ring.' },
+        ],
+        moves: [
+          { redox: 'red', e: '+4e⁻', bar: null, x: 'Reduce: the lone ring drops onto the nearest viologen radical.' },
+          { redox: 'ox', e: '−4e⁻', bar: null, x: 'Oxidise: with nothing to bias it, the ring slides back to BPM.' },
+          { redox: 'red', e: '+4e⁻', bar: null, x: 'Reduce again: this time it samples the viologen on the other side.' },
+          { redox: 'ox', e: '−4e⁻', bar: null, x: 'Oxidise: and back to BPM once more — net movement zero.' },
+        ]
+      };
+
+      // ---- state ----
+      let scn = M3;
+      let ringA, ringB;
+      let st = { step: 0, t: 1, phase: 'rest', playing: false, speed: 1, last: 0 };
+      let cur = { A: 0, B: 180 };  // displayed cumulative angles
+
+      function buildRings() {
+        ringsG.innerHTML = '';
+        ringA = makeRing('A', 'var(--idA)');
+        ringB = makeRing('B', 'var(--idB)');
+      }
+
+      function placeRing(g, ang) {
+        const m = ((ang % 360) + 360) % 360;
+        const [x, y] = pos(m);
+        g.setAttribute('transform', `translate(${x},${y}) rotate(${m})`);
+        // keep the label badge upright
+        const lbl = g.querySelector('.rlabel');
+        lbl.setAttribute('transform', `rotate(${-m})`);
+      }
+
+      function setRedoxVisual(state) {
+        const isRed = state === 'red';
+        const col = isRed ? 'var(--red)' : 'var(--ox)';
+        ringsG.querySelectorAll('.rbody').forEach(p => p.setAttribute('fill', col));
+        // viologen glow + colour
+        FEAT.filter(f => f.kind === 'viologen').forEach(f => {
+          const glow = document.getElementById('glow_' + f.key);
+          const stn = document.getElementById('st_' + f.key);
+          if (glow) glow.setAttribute('opacity', isRed ? '1' : '0');
+          if (stn) stn.setAttribute('fill', isRed ? 'var(--Vhot)' : 'var(--V)');
+        });
+        // instrument: voltage + tube
+        const pill = document.getElementById('redoxPill');
+        pill.textContent = isRed ? 'REDUCE' : 'OXIDISE';
+        pill.style.background = isRed ? 'var(--V)' : 'var(--PY)';
+        document.getElementById('voltVal').textContent = isRed ? '−0.5' : '+0.7';
+        document.getElementById('liquid').setAttribute('fill', isRed ? 'var(--red)' : '#EDEFF2');
+        const tc = document.getElementById('tubeCap');
+        tc.textContent = isRed ? 'purple' : 'colourless';
+        tc.style.color = isRed ? 'var(--red)' : 'var(--muted)';
+      }
+
+      function highlightBarrier(bar) {
+        ['PY', 'IPP'].forEach(k => {
+          const el = document.getElementById('bar_' + k);
+          if (!el) return;
+          if (k === bar) { el.setAttribute('stroke', '#ffb020'); el.setAttribute('stroke-width', '4'); }
+          else { el.setAttribute('stroke', '#fff'); el.setAttribute('stroke-width', '2'); }
+        });
+      }
+
+      function setCaption(c) {
+        document.getElementById('capStep').textContent = c.s;
+        document.getElementById('capTitle').textContent = c.t;
+        document.getElementById('capText').textContent = c.x;
+      }
+
+      function setWave(progress, redoxNow) {
+        // simple two-level square wave across 4 moves
+        const W = 240, hi = 14, lo = 40; // y positions
+        const seg = W / 4;
+        let d = `M0,${scn.moves[0].redox === 'red' ? lo : hi}`;
+        let y = scn.moves[0].redox === 'red' ? lo : hi;
+        for (let i = 0; i < 4; i++) {
+          const ny = scn.moves[i].redox === 'red' ? lo : hi;
+          d += ` L${i * seg},${y} L${i * seg},${ny} L${(i + 1) * seg},${ny}`;
+          y = ny;
+        }
+        document.getElementById('wave').setAttribute('d', d.replace(/^M0,\d+(\.\d+)?/, 'M0,' + (scn.moves[0].redox === 'red' ? lo : hi)));
+        const nx = Math.max(0, Math.min(W, (st.step + (st.phase==='move'?st.t:1))/4 * W));
+        const ny = redoxNow === 'red' ? lo : hi;
+        document.getElementById('nowdot').setAttribute('cx', nx);
+        document.getElementById('nowdot').setAttribute('cy', ny);
+        document.getElementById('nowline').setAttribute('x1', nx);
+        document.getElementById('nowline').setAttribute('x2', nx);
+      }
+
+      function setRotation() {
+        const circ = 2 * Math.PI * 34;
+        let deg = 0, txt = '0°';
+        if (scn.twoRings) {
+          deg = cur.A;                 // ring A starts at 0 and only increases
+          txt = Math.round(deg) + '°';
+          document.getElementById('rotLab').textContent = 'Net rotation of the rings';
+          document.getElementById('rotNote1').textContent = 'one‑way';
+          document.getElementById('rotNote2').textContent = 'circumrotation';
+        } else {
+          deg = 0; txt = '0°';
+          document.getElementById('rotLab').textContent = 'Net rotation of the ring';
+          document.getElementById('rotNote1').textContent = 'just rocks';
+          document.getElementById('rotNote2').textContent = 'back & forth';
+        }
+        const frac = Math.max(0, Math.min(1, deg / 360));
+        document.getElementById('rotArc').setAttribute('stroke-dasharray', `${frac * circ} 999`);
+        document.getElementById('rotTxt').textContent = txt;
+      }
+
+      const ease = t => RM ? t : (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+      function render() {
+        placeRing(ringA, cur.A);
+        if (scn.twoRings) { ringB.style.display = ''; placeRing(ringB, cur.B); }
+        else { ringB.style.display = 'none'; }
+        const redoxNow = scn.moves[st.step].redox;
+        setRotation();
+        setWave(st.t, redoxNow);
+        document.getElementById('eVal').textContent =
+          (st.phase === 'move') ? scn.moves[st.step].e : (scn.redox[st.step] === 'red' ? scn.moves[0].e : scn.moves[1].e);
+      }
+
+      // ---- scheduler ----
+      let frameIdx = 0; // rest frame index
+      function play() { st.playing = true; document.getElementById('play').textContent = '❚❚ Pause'; }
+      function pause() { st.playing = false; document.getElementById('play').textContent = '► Play'; }
+
+      function loop(now) {
+        const dt = now - (st.last || now); st.last = now;
+        if (st.playing) {
+          if (st.phase === 'move') {
+            const dur = (RM ? 500 : 2100) / st.speed;
+            st.t += dt / dur;
+            if (st.t >= 1) {
+              st.t = 1; frameIdx = st.step + 1;
+              const f = scn.frames[frameIdx];
+              cur.A = f.A; cur.B = (f.B !== undefined ? f.B : 0);
+              st.phase = 'rest'; st.dwell = 0;
+              setRedoxVisual(scn.redox[frameIdx]);
+              highlightBarrier(null);
+              setCaption(scn.caps[frameIdx]);
+            } else {
+              const f0 = scn.frames[st.step], f1 = scn.frames[st.step + 1], e = ease(st.t);
+              cur.A = f0.A + (f1.A - f0.A) * e;
+              if (scn.twoRings) cur.B = f0.B + (f1.B - f0.B) * e;
+            }
+          } else { // rest
+            st.dwell = (st.dwell || 0) + dt;
+            if (st.dwell > (RM ? 900 : 760)) {
+              if (frameIdx >= scn.frames.length - 1) {      // wrap
+                cur.A -= 360; if (scn.twoRings) cur.B -= 360;
+                frameIdx = 0; gotoFrameQuiet(0);
+                beginMove(0);
+              } else {
+                beginMove(frameIdx);
+              }
+            }
+          }
+        }
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      function gotoFrameQuiet(i) {
+        const f = scn.frames[i];
+        cur.A = f.A; cur.B = (f.B !== undefined ? f.B : 0);
+        setRedoxVisual(scn.redox[i]); highlightBarrier(null);
+        setCaption(scn.caps[i]);
+      }
+      function beginMove(i) {
+        st.step = i; st.phase = 'move'; st.t = 0;
+        const m = scn.moves[i];
+        setRedoxVisual(m.redox); highlightBarrier(m.bar);
+        setCaption({
+          s: (m.redox === 'red' ? 'Reducing…' : 'Oxidising…'),
+          t: (m.redox === 'red' ? '+ electrons in' : '− electrons out'), x: m.x
+        });
+      }
+
+      // public frame jump (for Step buttons / reset)
+      function jumpTo(i) {
+        pause();
+        i = ((i % scn.frames.length) + scn.frames.length) % scn.frames.length;
+        frameIdx = i; st.step = i; st.phase = 'rest'; st.t = 1; st.dwell = 0;
+        const f = scn.frames[i];
+        cur.A = f.A; cur.B = (f.B !== undefined ? f.B : 0);
+        // normalise A into 0..360 baseline for tidy rotation readout when stepping
+        gotoFrameQuiet(i);
+        render();
+      }
+
+      function loadScenario(s) {
+        scn = s; buildRings();
+        frameIdx = 0; st.step = 0; st.phase = 'rest'; st.t = 1; st.dwell = 0;
+        gotoFrameQuiet(0);
+        render();
+      }
+
+      // ---- controls ----
+      document.getElementById('play').addEventListener('click', () => {
+        if (st.playing) { pause(); }
+        else {
+          if (st.phase === 'rest' && frameIdx >= scn.frames.length - 1) { jumpTo(0); }
+          play(); st.last = performance.now();
+        }
+      });
+      document.getElementById('next').addEventListener('click', () => jumpTo(frameIdx + 1));
+      document.getElementById('prev').addEventListener('click', () => jumpTo(frameIdx - 1));
+      document.getElementById('reset').addEventListener('click', () => jumpTo(0));
+
+      document.querySelectorAll('.spd button').forEach(b => {
+        b.addEventListener('click', () => {
+          document.querySelectorAll('.spd button').forEach(x => x.setAttribute('aria-pressed', 'false'));
+          b.setAttribute('aria-pressed', 'true');
+          st.speed = parseFloat(b.dataset.spd);
+        });
+      });
+
+      const m3b = document.getElementById('m3'), m2b = document.getElementById('m2');
+      function setMode(three) {
+        m3b.setAttribute('aria-pressed', three ? 'true' : 'false');
+        m2b.setAttribute('aria-pressed', three ? 'false' : 'true');
+        document.getElementById('footnote').style.display = three ? '' : 'none';
+        loadScenario(three ? M3 : M2);
+      }
+      m3b.addEventListener('click', () => setMode(true));
+      m2b.addEventListener('click', () => setMode(false));
+
+      // ---- init ----
+      buildFeatures();
+      loadScenario(M3);
+      st.last = performance.now();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+
+</html>
